@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OptimIA — Inversión en IA para Ingenieros</title>
+<meta name="description" content="Calculadora de cálculo diferencial que encuentra el punto óptimo de inversión en herramientas de IA, con resolución matemática paso a paso, gráficos interactivos e informes en PDF."/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23C8102E'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Georgia,serif' font-style='italic' fill='white' text-anchor='middle'%3E%E2%88%82%3C/text%3E%3C/svg%3E"/>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"/>
+<link rel="stylesheet" href="css/styles.css"/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <button class="theme-toggle" id="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema claro/oscuro">🌙</button>
+  <div class="badge">CÁLCULO DIFERENCIAL — PROYECTO APLICADO</div>
+  <h1>Opt<span>im</span>IA</h1>
+  <p>Calcula el punto óptimo de inversión en herramientas de IA para maximizar el beneficio neto real.</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="ingeniero">👤 Ingeniero Individual</button>
+  <button class="tab" data-tab="empresa">🏢 Empresa</button>
+  <button class="tab" data-tab="comparar">📊 Comparar</button>
+  <button class="tab" data-tab="teoria">∂ Fundamentos</button>
+</div>
+
+<main>
+
+<!-- ══════════════════════════════════════════
+     PANEL: INGENIERO INDIVIDUAL
+═══════════════════════════════════════════ -->
+<div id="panel-ingeniero" class="panel active">
+
+  <div class="card">
+    <div class="card-title">Datos del ingeniero</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Sueldo mensual (CLP)</label>
+        <input type="number" id="ind-sueldo" value="1200000" min="100000" step="50000"/>
+        <div class="hint">Tu ingreso bruto mensual actual</div>
+      </div>
+      <div class="field">
+        <label>Horas trabajadas al mes</label>
+        <input type="number" id="ind-horas" value="160" min="40" max="300"/>
+        <div class="hint">Promedio de horas efectivas por mes</div>
+      </div>
+      <div class="field">
+        <label>Presupuesto máximo para IA (CLP/mes)</label>
+        <input type="number" id="ind-presupuesto" value="150000" min="5000" step="5000"/>
+        <div class="hint">Lo máximo que estarías dispuesto a gastar</div>
+      </div>
+      <div class="field">
+        <label>Ganancia por hora extra de productividad (CLP)</label>
+        <input type="number" id="ind-ganancia" value="7500" min="500" step="500"/>
+        <div class="hint">Cuánto te vale recuperar 1 hora de trabajo</div>
+      </div>
+    </div>
+    <button class="btn" id="btn-calc-ind">⚡ Calcular punto óptimo</button>
+  </div>
+
+  <div id="resultado-ind">
+
+    <div class="alert alert-warning" id="ind-alerta-alpha"></div>
+
+    <div class="result-hero">
+      <div class="label">INVERSIÓN ÓPTIMA MENSUAL EN IA</div>
+      <div class="valor" id="ind-optimo-val">—</div>
+      <div class="sub" id="ind-optimo-sub"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="s-label">BENEFICIO NETO</div>
+        <div class="s-val green" id="ind-beneficio">—</div>
+      </div>
+      <div class="stat">
+        <div class="s-label">PRODUCTIVIDAD +</div>
+        <div class="s-val yellow" id="ind-productividad">—</div>
+      </div>
+      <div class="stat">
+        <div class="s-label">ROI MENSUAL</div>
+        <div class="s-val" id="ind-roi">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Desarrollo matemático — resolución paso a paso</div>
+      <div class="steps-list" id="ind-steps"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Beneficio neto B(x) vs inversión x</div>
+      <div class="chart-wrap">
+        <canvas id="chart-ind"></canvas>
+      </div>
+      <div class="interp" id="ind-interp"></div>
+
+      <div class="explorador" id="ind-explorador" style="display:none">
+        <label>Explorador interactivo: mové x y observá B(x) y B'(x) en vivo</label>
+        <input type="range" id="ind-slider"/>
+        <div class="explorador-lectura">
+          <span>x = <strong id="ind-exp-x">—</strong></span>
+          <span>B(x) = <strong id="ind-exp-bx">—</strong></span>
+          <span>B'(x) = <strong id="ind-exp-bpx">—</strong></span>
+        </div>
+        <p class="explorador-interp" id="ind-exp-interp"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Reportería</div>
+      <div class="guardar-escenario">
+        <input type="text" id="ind-nombre-escenario" placeholder="Nombre para este escenario (ej: caso base)"/>
+        <button class="btn secondary" id="btn-guardar-ind">💾 Guardar escenario</button>
+      </div>
+      <div class="guardar-msg" id="ind-guardar-msg"></div>
+      <div class="btn-group">
+        <button class="btn" id="btn-pdf-ind">📄 Descargar PDF</button>
+        <button class="btn secondary" id="btn-csv-ind">⇩ Exportar CSV</button>
+        <button class="btn secondary" id="btn-json-ind">⇩ Exportar JSON</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: EMPRESA
+═══════════════════════════════════════════ -->
+<div id="panel-empresa" class="panel">
+
+  <div class="card">
+    <div class="card-title">Datos de la empresa</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Número de ingenieros</label>
+        <input type="number" id="emp-ingenieros" value="10" min="1" max="500"/>
+      </div>
+      <div class="field">
+        <label>Sueldo promedio por ingeniero (CLP/mes)</label>
+        <input type="number" id="emp-sueldo" value="1500000" min="500000" step="100000"/>
+      </div>
+      <div class="field">
+        <label>Presupuesto total disponible para IA (CLP/mes)</label>
+        <input type="number" id="emp-presupuesto" value="3000000" min="100000" step="100000"/>
+      </div>
+      <div class="field">
+        <label>Valor por hora de productividad recuperada (CLP)</label>
+        <input type="number" id="emp-ganancia" value="9400" min="1000" step="500"/>
+        <div class="hint">Hora-ingeniero en términos de valor generado</div>
+      </div>
+      <div class="field">
+        <label>Horas mensuales por ingeniero</label>
+        <input type="number" id="emp-horas" value="160" min="40" max="300"/>
+      </div>
+      <div class="field">
+        <label>Factor de adopción del equipo (0.1 – 1.0)</label>
+        <input type="number" id="emp-adopcion" value="0.7" min="0.1" max="1.0" step="0.05"/>
+        <div class="hint">1.0 = todo el equipo adopta al 100%</div>
+      </div>
+    </div>
+    <button class="btn" id="btn-calc-emp">⚡ Calcular distribución óptima</button>
+  </div>
+
+  <div id="resultado-emp">
+
+    <div class="alert alert-warning" id="emp-alerta-alpha"></div>
+
+    <div class="result-hero">
+      <div class="label">INVERSIÓN ÓPTIMA TOTAL (CLP/MES)</div>
+      <div class="valor" id="emp-optimo-val">—</div>
+      <div class="sub" id="emp-optimo-sub"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="s-label">BENEFICIO NETO EMPRESA</div>
+        <div class="s-val green" id="emp-beneficio">—</div>
+      </div>
+      <div class="stat">
+        <div class="s-label">POR INGENIERO</div>
+        <div class="s-val yellow" id="emp-por-ing">—</div>
+      </div>
+      <div class="stat">
+        <div class="s-label">ROI SOBRE PLANILLA</div>
+        <div class="s-val" id="emp-roi">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Desarrollo matemático — resolución paso a paso</div>
+      <div class="steps-list" id="emp-steps"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Beneficio neto empresa B(x) vs inversión x</div>
+      <div class="chart-wrap">
+        <canvas id="chart-emp"></canvas>
+      </div>
+      <div class="interp" id="emp-interp"></div>
+
+      <div class="explorador" id="emp-explorador" style="display:none">
+        <label>Explorador interactivo: mové x y observá B(x) y B'(x) en vivo</label>
+        <input type="range" id="emp-slider"/>
+        <div class="explorador-lectura">
+          <span>x = <strong id="emp-exp-x">—</strong></span>
+          <span>B(x) = <strong id="emp-exp-bx">—</strong></span>
+          <span>B'(x) = <strong id="emp-exp-bpx">—</strong></span>
+        </div>
+        <p class="explorador-interp" id="emp-exp-interp"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Límite de rendimiento decreciente por ingeniero</div>
+      <div class="chart-wrap">
+        <canvas id="chart-emp2"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Reportería</div>
+      <div class="guardar-escenario">
+        <input type="text" id="emp-nombre-escenario" placeholder="Nombre para este escenario (ej: equipo backend)"/>
+        <button class="btn secondary" id="btn-guardar-emp">💾 Guardar escenario</button>
+      </div>
+      <div class="guardar-msg" id="emp-guardar-msg"></div>
+      <div class="btn-group">
+        <button class="btn" id="btn-pdf-emp">📄 Descargar PDF</button>
+        <button class="btn secondary" id="btn-csv-emp">⇩ Exportar CSV</button>
+        <button class="btn secondary" id="btn-json-emp">⇩ Exportar JSON</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: COMPARAR ESCENARIOS
+═══════════════════════════════════════════ -->
+<div id="panel-comparar" class="panel">
+  <div class="card">
+    <div class="card-title">Escenarios guardados</div>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">
+      Los escenarios se guardan en este navegador (localStorage), no se envían a ningún servidor.
+      Tildá los que quieras superponer en el gráfico de abajo.
+    </p>
+    <div class="tabla-wrap">
+      <table class="tabla-comparar">
+        <thead>
+          <tr>
+            <th></th><th>Nombre</th><th>Tipo</th><th>x* óptimo</th><th>Beneficio neto</th><th>ROI</th><th>Fecha</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="comparar-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" id="comparar-chart-wrap" style="display:none">
+    <div class="card-title">Comparación de curvas B(x)</div>
+    <div class="chart-wrap">
+      <canvas id="chart-comparar"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL: FUNDAMENTOS
+═══════════════════════════════════════════ -->
+<div id="panel-teoria" class="panel">
+  <div class="card">
+    <div class="card-title">¿Qué resuelve esta app?</div>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">
+      Invertir en herramientas de IA aumenta la productividad de un ingeniero, pero ese aumento
+      no es proporcional: las primeras horas recuperadas cuestan poco; las siguientes cuestan cada vez más.
+      Existe un punto exacto donde invertir un peso más ya no vale la pena.
+      <strong style="color:var(--text)">El cálculo diferencial nos dice dónde está ese punto.</strong>
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Modelo matemático — resolución general</div>
+    <div class="steps-list" id="teoria-steps"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Conceptos de cálculo aplicados</div>
+    <div class="concepto-grid">
+      <div class="concepto">
+        <div class="c-icon">∞</div>
+        <h4>Límites</h4>
+        <p>Comportamiento de B'(x) cuando x→0 y x→∞. Define cuándo invertir vale la pena y cuándo destruye valor.</p>
+      </div>
+      <div class="concepto">
+        <div class="c-icon">〰️</div>
+        <h4>Continuidad</h4>
+        <p>B(x) es continua en [0,∞), lo que garantiza que existe un máximo alcanzable y no hay saltos en el beneficio.</p>
+      </div>
+      <div class="concepto">
+        <div class="c-icon">∂</div>
+        <h4>Derivada</h4>
+        <p>B'(x) = α/(x+1) − 1 es la tasa de retorno marginal: cuánto beneficio extra genera cada dólar adicional invertido.</p>
+      </div>
+      <div class="concepto">
+        <div class="c-icon">📍</div>
+        <h4>Punto crítico</h4>
+        <p>x* = α − 1 es el punto donde B'(x*) = 0: la inversión que maximiza el beneficio neto exacto.</p>
+      </div>
+      <div class="concepto">
+        <div class="c-icon">∪∩</div>
+        <h4>Concavidad</h4>
+        <p>B''(x) &lt; 0 confirma que x* es un máximo global. La curva es cóncava hacia abajo en todo su dominio.</p>
+      </div>
+      <div class="concepto">
+        <div class="c-icon">📉</div>
+        <h4>Rend. decreciente</h4>
+        <p>P(x) = α·ln(x+1) modela que cada dólar extra en IA aporta cada vez menos productividad adicional.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>OptimIA — Proyecto de Cálculo Diferencial &nbsp;·&nbsp; Computación e Informática</footer>
+
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>
