@@ -29,23 +29,31 @@ function destroy(canvasId) {
   }
 }
 
-/** Gráfico B(x) / B'(x) + marcador del punto óptimo (individual y empresa). */
+/**
+ * Gráfico B(x) / B'(x) + marcador del punto óptimo (individual y empresa).
+ *
+ * Usa un eje x LINEAL (no de categorías) y todos los datasets en formato
+ * {x,y}, para que el marcador del explorador (que se mueve con datos
+ * numéricos reales) quede siempre en la posición correcta de la curva.
+ */
 export function renderCurveChart(canvasId, { xs, bVals, bpVals, xFinal, benefFinal, labelB, labelBp }) {
   destroy(canvasId);
   const c = themeColors();
 
-  const build = (colors) => ({
+  const bPoints = xs.map((x, i) => ({ x, y: bVals[i] }));
+  const bpPoints = xs.map((x, i) => ({ x, y: bpVals[i] }));
+
+  const chart = new Chart(document.getElementById(canvasId), {
     data: {
-      labels: xs.map(x => x.toFixed(0)),
       datasets: [
         {
           type: 'line', label: labelB,
-          data: bVals, borderColor: '#0a7c9e', backgroundColor: 'rgba(10,124,158,.08)',
+          data: bPoints, borderColor: '#0a7c9e', backgroundColor: 'rgba(10,124,158,.08)',
           borderWidth: 2.5, pointRadius: 0, fill: true, yAxisID: 'y',
         },
         {
           type: 'line', label: labelBp,
-          data: bpVals, borderColor: '#7c3aed', borderDash: [5, 3],
+          data: bpPoints, borderColor: '#7c3aed', borderDash: [5, 3],
           borderWidth: 2, pointRadius: 0, fill: false, yAxisID: 'y',
         },
         {
@@ -57,43 +65,42 @@ export function renderCurveChart(canvasId, { xs, bVals, bpVals, xFinal, benefFin
         {
           type: 'scatter', label: 'Explorador',
           data: [],
-          borderColor: colors.accent, backgroundColor: colors.accent,
-          pointRadius: 6, pointStyle: 'triangle', yAxisID: 'y',
+          borderColor: c.accent, backgroundColor: c.accent,
+          pointRadius: 7, pointHoverRadius: 9, pointStyle: 'triangle', yAxisID: 'y',
         },
       ],
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
+      interaction: { mode: 'nearest', axis: 'x', intersect: false },
       plugins: {
-        legend: { labels: { color: colors.muted, font: { family: 'JetBrains Mono', size: 11 } } },
+        legend: { labels: { color: c.muted, font: { family: 'JetBrains Mono', size: 11 } } },
         tooltip: {
-          backgroundColor: colors.surface, titleColor: colors.accent, bodyColor: colors.text,
-          borderColor: colors.border, borderWidth: 1,
+          backgroundColor: c.surface, titleColor: c.accent, bodyColor: c.text,
+          borderColor: c.border, borderWidth: 1,
           callbacks: {
-            title: items => `Inversión: ${parseInt(items[0].label).toLocaleString('es-CL')} CLP`,
-            label: item => ` ${item.dataset.label}: ${fmt(item.raw.y ?? item.parsed.y)}`,
+            title: items => `Inversión: ${parseInt(items[0].parsed.x).toLocaleString('es-CL')} CLP`,
+            label: item => ` ${item.dataset.label}: ${fmt(item.parsed.y)}`,
           },
         },
       },
       scales: {
         x: {
-          ticks: { color: colors.muted, font: { family: 'JetBrains Mono', size: 10 }, maxTicksLimit: 8, callback: v => '$' + parseInt(v).toLocaleString('es-CL') },
-          grid: { color: colors.border },
-          title: { display: true, text: 'Inversión mensual en IA (CLP)', color: colors.muted },
+          type: 'linear',
+          ticks: { color: c.muted, font: { family: 'JetBrains Mono', size: 10 }, maxTicksLimit: 8, callback: v => '$' + parseInt(v).toLocaleString('es-CL') },
+          grid: { color: c.border },
+          title: { display: true, text: 'Inversión mensual en IA (CLP)', color: c.muted },
         },
         y: {
-          ticks: { color: colors.muted, font: { family: 'JetBrains Mono', size: 10 }, callback: v => '$' + parseInt(v).toLocaleString('es-CL') },
-          grid: { color: colors.border },
-          title: { display: true, text: 'CLP', color: colors.muted },
+          ticks: { color: c.muted, font: { family: 'JetBrains Mono', size: 10 }, callback: v => '$' + parseInt(v).toLocaleString('es-CL') },
+          grid: { color: c.border },
+          title: { display: true, text: 'CLP', color: c.muted },
         },
       },
     },
   });
 
-  const chart = new Chart(document.getElementById(canvasId), build(c));
-  // Guardamos los datos crudos para poder mover el marcador del explorador sin reconstruir todo.
-  registry.set(canvasId, { chart, meta: { xs, bVals, bpVals } });
+  registry.set(canvasId, { chart });
   return chart;
 }
 

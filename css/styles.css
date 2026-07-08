@@ -30,14 +30,6 @@
   --muted:#9a9ea6;
 }
 
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]):not([data-theme="dark"]){
-    --bg:#111214; --surface:#1a1b1e; --surface2:#202226; --border:#2e3136;
-    --accent:#ff4d6d; --accent2:#ff6b82; --green:#22c58b; --red:#ff5470; --yellow:#f0a93e;
-    --text:#ececec; --muted:#9a9ea6;
-  }
-}
-
 html{scroll-behavior:smooth}
 body{
   font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;

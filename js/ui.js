@@ -25,10 +25,11 @@ function switchTab(id, el) {
 }
 
 // ── Tema claro/oscuro ────────────────────────────────────────
+// El tema por defecto es siempre claro; el oscuro solo se activa si
+// el usuario lo elige explícitamente (no seguimos la preferencia del
+// sistema operativo, para evitar sorpresas).
 function temaActual() {
-  const attr = document.documentElement.getAttribute('data-theme');
-  if (attr) return attr;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
 function actualizarIconoTema() {
@@ -38,7 +39,7 @@ function actualizarIconoTema() {
 
 function initTheme() {
   const guardado = localStorage.getItem('optimia_theme');
-  if (guardado) document.documentElement.setAttribute('data-theme', guardado);
+  document.documentElement.setAttribute('data-theme', guardado === 'dark' ? 'dark' : 'light');
   actualizarIconoTema();
 }
 
